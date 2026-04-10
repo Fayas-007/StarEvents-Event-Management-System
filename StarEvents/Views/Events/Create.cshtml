@@ -1,0 +1,219 @@
+﻿@model StarEvents.Models.EventModel
+
+@{
+    ViewData["Title"] = "Create Event";
+}
+
+<div class="container mt-4">
+    <h2>Create Event</h2>
+
+    <form asp-action="Create" asp-controller="Events" method="post" enctype="multipart/form-data" id="eventForm">
+        @Html.AntiForgeryToken()
+
+        <!-- Title -->
+        <div class="mb-3 mt-5">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <!-- Category (DB-driven) -->
+        <div class="mb-3">
+            <label asp-for="Category" class="form-label"></label>
+            <select id="categorySelect"
+                    class="form-select"
+                    asp-for="Category"
+                    asp-items="ViewBag.CategoryList"
+                    required>
+                <option value="">-- Select Category --</option>
+            </select>
+            <span asp-validation-for="Category" class="text-danger"></span>
+
+            <!-- Shown only when "Other" -->
+            <input type="text"
+                   id="customCategoryInput"
+                   name="CustomCategory"
+                   class="form-control mt-2 d-none"
+                   placeholder="Enter custom category" />
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- Date -->
+        <div class="mb-3">
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="Date" class="text-danger"></span>
+        </div>
+
+        <!-- Location -->
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <!-- Ticket Type -->
+        <div class="mb-3">
+            <label class="form-label">Ticket Type</label>
+            <select id="ticketType" class="form-select" asp-for="TicketType" required>
+                <option value="">-- Select Ticket Type --</option>
+                <option value="Open">Open Seats Only [No Seat]</option>
+                <option value="Seat">Seat-based Only</option>
+                <option value="Both">Both</option>
+            </select>
+            <span asp-validation-for="TicketType" class="text-danger"></span>
+        </div>
+
+        <!-- Open Admission -->
+        <div id="openTicketsFields" class="mb-3 d-none">
+            <label asp-for="GeneralTicketsAvailable" class="form-label">General Tickets Available</label>
+            <input asp-for="GeneralTicketsAvailable" type="number" min="0" class="form-control" value="0" />
+            <span id="ticketError" class="text-danger"></span>
+            <span asp-validation-for="GeneralTicketsAvailable" class="text-danger"></span>
+        </div>
+
+        <!-- Seat-based -->
+        <div id="seatTicketsFields" class="mb-3 d-none">
+            <div class="mb-3">
+                <label asp-for="Rows" class="form-label">Number of Rows</label>
+                <input asp-for="Rows" type="number" min="1" value="1" class="form-control" />
+                <span asp-validation-for="Rows" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SeatsPerRow" class="form-label">Seats Per Row</label>
+                <input asp-for="SeatsPerRow" type="number" min="1" value="1" class="form-control" />
+                <span asp-validation-for="SeatsPerRow" class="text-danger"></span>
+            </div>
+            <span id="ticketErrorSeat" class="text-danger"></span>
+        </div>
+
+        <!-- Event Image -->
+        <div class="mb-5">
+            <label class="form-label">Event Image</label>
+            <input type="file" name="ImageFile" class="form-control" accept="image/*" id="imageInput" />
+            <img id="imagePreview" src="#" alt="Image Preview" class="mt-2" style="display:none; max-width: 300px; max-height: 200px;" />
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-5">
+            <button type="submit" class="btn btn-success event-btn">Create Event</button>
+            <a href="@Url.Action("Index", "Events")" class="btn btn-secondary event-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // --- Ticket type toggle ---
+        const ticketTypeSelect = document.getElementById('ticketType');
+        const openFields = document.getElementById('openTicketsFields');
+        const seatFields = document.getElementById('seatTicketsFields');
+        const ticketError = document.getElementById('ticketError');
+        const ticketErrorSeat = document.getElementById('ticketErrorSeat');
+
+        function updateFieldsVisibility() {
+            const v = ticketTypeSelect.value;
+            openFields.classList.add('d-none');
+            seatFields.classList.add('d-none');
+            ticketError.textContent = '';
+            ticketErrorSeat.textContent = '';
+            if (v === 'Open') openFields.classList.remove('d-none');
+            else if (v === 'Seat') seatFields.classList.remove('d-none');
+            else if (v === 'Both') { openFields.classList.remove('d-none'); seatFields.classList.remove('d-none'); }
+        }
+        ticketTypeSelect.addEventListener('change', updateFieldsVisibility);
+        updateFieldsVisibility();
+
+        // --- Image preview ---
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        imageInput.addEventListener('change', function () {
+            const file = this.files?.[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => { imagePreview.src = e.target.result; imagePreview.style.display = 'block'; };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none'; imagePreview.src = '#';
+            }
+        });
+
+        // --- Category "Other" like Edit ---
+        const categorySelect = document.getElementById('categorySelect');
+        const customCategoryInput = document.getElementById('customCategoryInput');
+        const eventForm = document.getElementById('eventForm');
+
+        function updateCategoryField() {
+            const val = (categorySelect.value || '').trim().toLowerCase();
+            if (val === 'other') {
+                customCategoryInput.classList.remove('d-none');
+                customCategoryInput.setAttribute('required', 'required');
+            } else {
+                customCategoryInput.classList.add('d-none');
+                customCategoryInput.removeAttribute('required');
+                customCategoryInput.value = '';
+            }
+        }
+        categorySelect.addEventListener('change', updateCategoryField);
+        updateCategoryField(); // init
+
+        // Ensure at least 3 tickets (same logic you had)
+        eventForm.addEventListener('submit', function (e) {
+            // Handle custom category: if "Other", require a value and inject it as selected option
+            const isOther = (categorySelect.value || '').trim().toLowerCase() === 'other';
+            if (isOther) {
+                const customVal = (customCategoryInput.value || '').trim();
+                if (!customVal) {
+                    e.preventDefault();
+                    customCategoryInput.setCustomValidity('Please enter a category');
+                    customCategoryInput.reportValidity();
+                    customCategoryInput.focus();
+                    return;
+                }
+                customCategoryInput.setCustomValidity('');
+                // make sure the select posts the custom value
+                let opt = Array.from(categorySelect.options).find(o => o.value === customVal);
+                if (!opt) {
+                    opt = new Option(customVal, customVal, true, true);
+                    categorySelect.add(opt);
+                } else {
+                    opt.selected = true;
+                }
+            }
+
+            const ticketType = ticketTypeSelect.value;
+            const generalTickets = parseInt(document.querySelector('input[name="GeneralTicketsAvailable"]')?.value) || 0;
+            const rows = parseInt(document.querySelector('input[name="Rows"]')?.value) || 0;
+            const seatsPerRow = parseInt(document.querySelector('input[name="SeatsPerRow"]')?.value) || 0;
+
+            let total = 0;
+            if (ticketType === 'Open') total = generalTickets;
+            else if (ticketType === 'Seat') total = rows * seatsPerRow;
+            else if (ticketType === 'Both') total = generalTickets + (rows * seatsPerRow);
+
+            if (total < 3) {
+                e.preventDefault();
+                ticketError.textContent = '';
+                ticketErrorSeat.textContent = '';
+                const msg = 'You must provide at least 3 tickets!';
+                if (ticketType === 'Open') ticketError.textContent = msg;
+                else if (ticketType === 'Seat') ticketErrorSeat.textContent = msg;
+                else { ticketError.textContent = msg; ticketErrorSeat.textContent = msg; }
+                return false;
+            }
+        });
+    </script>
+}

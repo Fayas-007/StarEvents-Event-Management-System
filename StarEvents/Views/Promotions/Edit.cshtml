@@ -1,0 +1,43 @@
+﻿@model StarEvents.Models.Promotion
+@{
+    ViewData["Title"] = "Edit Promotion";
+    var events = ViewBag.Events as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+}
+
+<h2>Edit Promotion</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="DiscountCode" class="form-label"></label>
+        <input asp-for="DiscountCode" class="form-control" />
+        <span asp-validation-for="DiscountCode" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Percentage" class="form-label"></label>
+        <input asp-for="Percentage" type="number" min="0" max="100" class="form-control" />
+        <span asp-validation-for="Percentage" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ExpiryDate" class="form-label"></label>
+        <input asp-for="ExpiryDate" type="date" class="form-control"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EventId" class="form-label">Event (optional)</label>
+        <select asp-for="EventId" class="form-select" asp-items="events">
+            <option value="">-- Global (All My Events) --</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

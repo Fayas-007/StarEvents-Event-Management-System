@@ -1,0 +1,19 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build outputs
+**/bin/
+**/obj/
+
+# ASP.NET
+**/wwwroot/lib/
+**/appsettings.Development.json
+
+# NuGet
+**/packages/
+*.nupkg
+
+# Logs
+*.log

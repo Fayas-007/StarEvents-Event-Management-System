@@ -1,0 +1,72 @@
+﻿@model StarEvents.Models.EventModel
+
+@{
+    ViewData["Title"] = "Event Ticket Details";
+    bool showSeatColumn = Model.TicketType == "Seat" || Model.TicketType == "Both";
+}
+
+<div class="container my-5">
+    <h1 class="text-center fw-bold mb-4">Tickets for @Model.Title</h1>
+
+    <div class="d-flex justify-content-end mb-3 gap-2">
+        <a asp-action="Index" class="btn btn-secondary">Back to Analytics</a>
+    </div>
+
+    @if (!Model.Tickets.Any())
+    {
+        <p class="text-center text-muted fs-5">No tickets sold yet for this event.</p>
+    }
+    else
+    {
+        <div id="ticketsTableWrapper" class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Tickets Sold (@Model.Tickets.Count)</h5>
+                <button class ="btn btn-success event-btn" onclick="printTable('ticketsTableWrapper', 'Tickets Report - @Model.Title')">Print Table</button>
+
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Buyer</th>
+                            <th>Price (LKR)</th>
+                            <th>Status</th>
+                            @if (showSeatColumn)
+                            {
+                                <th>Seat</th>
+                            }
+                            <th>Ticket Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Tickets.Count; i++)
+                        {
+                            var ticket = Model.Tickets.ElementAt(i);
+                            <tr>
+                                <th>@(i + 1)</th>
+                                <td>@ticket.User.FullName</td>
+                                <td>@ticket.Price.ToString("N2")</td>
+                                <td>@ticket.Status</td>
+                                @if (showSeatColumn)
+                                {
+                                    <td>@(ticket.Seat != null ? $"{ticket.Seat.Row}{ticket.Seat.Number}" : "N/A")</td>
+                                }
+                                <td>@(ticket.Seat != null ? "Seat-based" : "General")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="@(Model.TicketType == "Seat" || Model.TicketType == "Both" ? 5 : 4)" class="text-center">Total</th>
+                            <th>@Model.Tickets.Sum(t => t.Price).ToString("N2")</th>
+                        </tr>
+                    </tfoot>
+
+
+                </table>
+            </div>
+        </div>
+    }
+</div>
+

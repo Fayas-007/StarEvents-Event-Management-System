@@ -1,0 +1,154 @@
+﻿@model StarEvents.Models.EventModel
+
+@{
+    ViewData["Title"] = "Select Tickets";
+
+    // 🔹 Calculate available open tickets
+    int generalTicketsAvailable = Model.GeneralTicketsAvailable - (Model.Tickets?.Count(t => t.SeatId == null) ?? 0);
+
+    // 🔹 Ensure it doesn’t go below zero
+    if (generalTicketsAvailable < 0)
+    {
+        generalTicketsAvailable = 0;
+    }
+}
+<div class="container mt-5">
+
+
+    <h2 class="mb-3 text-center">@Model.Title - Select Your Tickets</h2>
+    <p class="lead text-center">
+        Price per ticket:
+        <span class="fs-4 fw-bold text-white px-2 py-1 rounded" style="background-color: #dc3545;">
+            Rs. @Model.Price
+        </span>
+    </p>
+
+    <!-- Top action bar -->
+    <div class="d-flex justify-content-center mb-4">
+        <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded shadow-sm top-action-bar"
+             style="max-width: 700px; width: 100%; gap: 1rem; flex-wrap: wrap;">
+
+            <!-- Tickets Selected -->
+            <div class="d-flex flex-column align-items-center">
+                <span class="fs-5 fw-bold">Tickets Selected</span>
+                <span id="selectedCount" class="fs-4 text-danger">0</span>
+            </div>
+
+            <!-- Total Price -->
+            <div class="d-flex flex-column align-items-center">
+                <span class="fs-5 fw-bold">Total Price</span>
+                <span id="totalPrice" class="fs-4 text-success">Rs. 0</span>
+            </div>
+
+            <!-- Confirm Button -->
+            <div class="d-flex align-items-center">
+                <button type="submit" form="seatForm" class="btn btn-success btn-lg px-5 fs-5">
+                    Confirm Purchase
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+    <form id="seatForm" asp-action="GoToPayment" method="post">
+        <input type="hidden" name="eventId" value="@Model.Id" />
+
+        <!-- Hidden fields for JS to populate -->
+        <input type="hidden" name="selectedSeatIds" id="selectedSeatIds" value="" />
+        <input type="hidden" name="generalTicketsCount" id="generalTicketsCount" value="0" />
+
+        <!-- Centered Row for Seats and Open Tickets -->
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+
+            <!-- Seat-based Tickets Column -->
+            <div class="bg-light rounded shadow-sm p-3" style="min-width: 350px; max-width: 500px;">
+                <h5 class="text-center mb-3">Seat-based Tickets</h5>
+                <div class="seats-grid">
+                    @foreach (var rowGroup in Model.Seats.GroupBy(s => s.Row))
+                    {
+                        <div class="seat-row mb-2 d-flex align-items-center flex-wrap">
+                            <span class="row-label me-2 fw-bold">@rowGroup.Key</span>
+                            @foreach (var seat in rowGroup.OrderBy(s => s.Number))
+                            {
+                                <div class="seat-container me-1 mb-1">
+                                    <input type="checkbox"
+                                           class="seat-checkbox"
+                                           value="@seat.Id"
+                                           id="seat-@seat.Id"
+                                           @(seat.IsBooked ? "disabled" : "") />
+                                    <label for="seat-@seat.Id"
+                                           class="seat @(seat.IsBooked ? "booked" : "")">
+                                        @seat.Number
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Open Tickets Column -->
+            @if (generalTicketsAvailable > 0)
+            {
+                <div class="bg-light rounded shadow-sm p-3" style="min-width: 200px; max-width: 250px;">
+                    <h5 class="text-center mb-3">Open Tickets [No Seat]</h5>
+                    <div class="input-group mb-2">
+                        <label class="input-group-text" for="generalTickets">Quantity</label>
+                        <input type="number" id="generalTickets" class="form-control"
+                               min="0" max="@generalTicketsAvailable"
+                               value="0" />
+                    </div>
+                    <small class="text-muted d-block text-center">Available: @generalTicketsAvailable</small>
+                </div>
+            }
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const seatCheckboxes = document.querySelectorAll('.seat-checkbox');
+        const generalTicketsInput = document.getElementById('generalTickets');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const selectedSeatIdsInput = document.getElementById('selectedSeatIds');
+        const generalTicketsHidden = document.getElementById('generalTicketsCount');
+
+    function updateSelection() {
+        // Seats
+        const selectedSeats = Array.from(seatCheckboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+        selectedSeatIdsInput.value = selectedSeats.join(',');
+
+        // Open tickets
+        const generalCount = generalTicketsInput ? parseInt(generalTicketsInput.value || 0) : 0;
+        generalTicketsHidden.value = generalCount;
+
+        // Total selected
+        const totalSelected = selectedSeats.length + generalCount;
+        selectedCountEl.innerText = totalSelected;
+
+        // Total price
+        const ticketPrice = @Model.Price; // Razor variable
+        const totalPrice = totalSelected * ticketPrice;
+        document.getElementById('totalPrice').innerText = `Rs. ${totalPrice}`;
+    }
+
+
+        seatCheckboxes.forEach(cb => cb.addEventListener('change', updateSelection));
+
+        if (generalTicketsInput) {
+            generalTicketsInput.addEventListener('input', () => {
+                let val = parseInt(generalTicketsInput.value || 0);
+                if (val > parseInt(generalTicketsInput.max)) val = parseInt(generalTicketsInput.max);
+                if (val < 0) val = 0;
+                generalTicketsInput.value = val;
+                updateSelection();
+            });
+        }
+
+        updateSelection();
+    });
+</script>

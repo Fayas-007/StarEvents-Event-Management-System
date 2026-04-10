@@ -1,0 +1,133 @@
+﻿@model List<StarEvents.ViewModels.EventAnalyticsViewModel>
+
+@{
+    ViewData["Title"] = "Analytics";
+}
+
+<div class="container my-5">
+    <h1 class="text-center fw-bold mb-4">Event Sales & Revenue Reports</h1>
+
+    @if (!Model.Any())
+    {
+        <p class="text-center text-muted fs-5">No payments found yet.</p>
+    }
+    else
+    {
+        <!-- Chart Section -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <canvas id="salesChart" height="120"></canvas>
+            </div>
+        </div>
+
+      <!-- Table Section -->
+<div class="card shadow-sm" id="analyticsTableWrapper">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Event Analytics Details</h5>
+          <button class="btn btn-success event-btn" onclick="printTable('analyticsTableWrapper', 'Event Analytics Report')">Print Table</button>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Event Title</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Tickets Sold</th>
+                        <th scope="col">Revenue (LKR)</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <th scope="row">@(@i + 1)</th>
+                            <td>@Model[i].Title</td>
+                            <td>@(string.IsNullOrEmpty(Model[i].Category) ? "N/A" : Model[i].Category)</td>
+
+                            <td>@Model[i].TicketsSold</td>
+                            <td>@Model[i].Revenue.ToString("N2")</td>
+                            <td>
+                                <a asp-controller="Reports" asp-action="Details" asp-route-id="@Model[i].EventId" class="btn btn-sm btn-primary">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="3" class="text-center">Total</th>
+                                <th>@Model.Sum(m => m.TicketsSold)</th>
+                                <th>@Model.Sum(m => m.Revenue).ToString("N2")</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const canvas = document.getElementById('salesChart');
+    if (canvas) {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Title)));
+        const ticketsSoldData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.TicketsSold)));
+        const revenueData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(m => m.Revenue)));
+
+        const ctx = canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Tickets Sold',
+                        data: ticketsSoldData,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        yAxisID: 'y1'
+                    },
+                    {
+                        label: 'Revenue (LKR)',
+                        data: revenueData,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        yAxisID: 'y2'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: { display: true, text: 'Tickets Sold vs Revenue' },
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y1: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Tickets Sold' }
+                    },
+                    y2: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        title: { display: true, text: 'Revenue (LKR)' },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("Chart not rendered because no data was found.");
+    }
+    </script>
+
+}

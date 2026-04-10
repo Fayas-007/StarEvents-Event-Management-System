@@ -1,0 +1,114 @@
+﻿@using StarEvents.ViewModels
+@model RegisterViewModel;
+
+@{
+    ViewData["Title"] = "Register";
+}
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="account-container">
+    <img src="/Images/Auditorium.jpg" id="background-image">
+
+
+    <div class="account-box">
+
+
+       
+
+        <!-- Dynamically set the heading based on the role -->
+
+        <h2 class="text-center mb-4">
+            @if (Model.Role == "EventOrganizer")
+            {
+                <text>Event Organizer Register</text>
+            }
+            else
+            {
+                <text>Customer Register</text>
+            }
+        </h2>
+
+        <!-- Just to display the role for debugging purposes -->
+        @*<p>Selected Role: @(Model.Role == "User" ? "Customer" : Model.Role)</p>*@
+
+
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+
+            <!-- Role hidden field -->
+            <input type="hidden" asp-for="Role" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control purple-input" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label "></label>
+                <input asp-for="Email" class="form-control purple-input" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control purple-input" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control purple-input" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <input type="submit" value="Register" class="btn btn-default w-100 p-2" />
+
+            <p class="text-center mt-2">
+                Already have an account? <a asp-controller="Account" asp-action="Login" class="text-decoration-none click-text" style="font-size:x-large">Login</a>
+
+            </p>
+
+            <div class="text-center text-body-tertiary ">
+                <!-- If role is EventOrganizer, show the link to register as User -->
+                @if (Model.Role == "EventOrganizer")
+                {
+                    <a href="@Url.Action("Register", "Account", new { role = "User" })" class="click-text">Register as Customer</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Register", "Account", new { role = "EventOrganizer" })" class="click-text">Register as Event Organizer</a>
+                }
+            </div>
+
+
+            <div class="text-center mt-3">
+                @*<a asp-controller="Home" asp-action="Index" class="text-decoration-none mt-3">Back</a>*@
+
+                <button class="btn btn-back  w-40 p-2" onclick="window.history.back();">
+                    &#8592; Back
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+
+</div>
+
+ 
+  
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial.cshtml");
+    }
+}
+

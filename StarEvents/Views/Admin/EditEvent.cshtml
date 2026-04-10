@@ -1,0 +1,247 @@
+﻿@model StarEvents.ViewModels.EventViewModel
+@{
+    ViewData["Title"] = "Edit Event";
+}
+
+<div class="container mt-5">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-warning">
+            <i class="bi bi-pencil-square me-2"></i>Edit Event
+        </h2>
+        <a asp-action="ManageEvents" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Card Form -->
+    <div class="card shadow-lg">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+        <div class="card-body p-4">
+            <form asp-action="EditEvent" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+
+                <!-- Organizer Selection -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Event Organizer</label>
+                        <select asp-for="OrganizerId" asp-items="ViewBag.OrganizerList" class="form-select">
+                            <option value="">-- Select Organizer --</option>
+                        </select>
+                        <span asp-validation-for="OrganizerId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Title & Category -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label"></label>
+                        <select id="categorySelect" asp-for="Category" asp-items="ViewBag.CategoryList" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <input type="text" name="customCategoryInput" id="customCategoryInput" class="form-control mt-2" placeholder="Enter custom category" style="display:none;" value="@Model.Category" />
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <!-- Date & Location -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Date" class="form-label"></label>
+                        <input asp-for="Date" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Location" class="form-label"></label>
+                        <input asp-for="Location" class="form-control" />
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Price & Ticket Type -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label"></label>
+                        <input asp-for="Price" type="number" step="0.01" min="0" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TicketType" class="form-label"></label>
+                        <select asp-for="TicketType" class="form-select" id="ticketTypeSelect">
+                            <option value="">-- Select Ticket Type --</option>
+                            <option value="Open">Open</option>
+                            <option value="Seat">Seat</option>
+                            <option value="Both">Both</option>
+                        </select>
+                        <span asp-validation-for="TicketType" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h5 class="text-secondary mb-3">Seating and Ticket Details</h5>
+
+                <!-- Seat Tickets -->
+                <div id="seatFields" class="row mb-3" style="display:none;">
+                    <div class="col-md-6">
+                        <label asp-for="Rows" class="form-label"></label>
+                        <input asp-for="Rows" id="Rows" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="Rows" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SeatsPerRow" class="form-label"></label>
+                        <input asp-for="SeatsPerRow" id="SeatsPerRow" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="SeatsPerRow" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- General Tickets -->
+                <div id="generalTicketsField" class="row mb-3" style="display:none;">
+                    <div class="col-md-6">
+                        <label asp-for="GeneralTicketsAvailable" class="form-label"></label>
+                        <input asp-for="GeneralTicketsAvailable" id="GeneralTicketsAvailable" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="GeneralTicketsAvailable" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <!-- Event Image -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Event Image</label>
+                        <input type="file" name="ImageFile" class="form-control" accept="image/*" id="imageInput" />
+                        <small class="text-muted">Optional — upload an image for this event.</small>
+                        @if (Model.ExistingImagePath != null)
+                        {
+                            <img src="@Model.ExistingImagePath" id="imagePreview" class="mt-2 rounded shadow-sm" style="max-width: 250px; max-height: 180px;" />
+                        }
+                        else
+                        {
+                            <img id="imagePreview" class="mt-2 rounded shadow-sm" style="display:none; max-width: 250px; max-height: 180px;" />
+                        }
+                    </div>
+                </div>
+
+                <!-- Capacity Display -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-info mt-3">
+                            <strong>Total Capacity:</strong>
+                            <span id="capacityValue">@Model.Capacity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ticketTypeSelect = document.getElementById("ticketTypeSelect");
+            const seatFields = document.getElementById("seatFields");
+            const generalTicketsField = document.getElementById("generalTicketsField");
+            const rowsInput = document.getElementById("Rows");
+            const seatsPerRowInput = document.getElementById("SeatsPerRow");
+            const generalInput = document.getElementById("GeneralTicketsAvailable");
+            const capacityValue = document.getElementById("capacityValue");
+
+            const categorySelect = document.getElementById("categorySelect");
+            const customCategoryInput = document.getElementById("customCategoryInput");
+
+            const imageInput = document.getElementById("imageInput");
+            const imagePreview = document.getElementById("imagePreview");
+
+            // Initialize Category
+            function updateCustomCategory() {
+                if (categorySelect.value === "Other") {
+                    customCategoryInput.style.display = "block";
+                } else {
+                    customCategoryInput.style.display = "none";
+                    customCategoryInput.value = "";
+                }
+            }
+            categorySelect.addEventListener("change", updateCustomCategory);
+            updateCustomCategory();
+
+            // Ticket fields visibility
+            function updateTicketFields() {
+                const value = ticketTypeSelect.value;
+                if (value === "Seat") {
+                    seatFields.style.display = "flex";
+                    seatFields.querySelectorAll('input').forEach(i => i.disabled = false);
+                    generalTicketsField.style.display = "none";
+                    generalTicketsField.querySelectorAll('input').forEach(i => i.disabled = true);
+                } else if (value === "Open") {
+                    seatFields.style.display = "none";
+                    seatFields.querySelectorAll('input').forEach(i => i.disabled = true);
+                    generalTicketsField.style.display = "flex";
+                    generalTicketsField.querySelectorAll('input').forEach(i => i.disabled = false);
+                } else if (value === "Both") {
+                    seatFields.style.display = "flex";
+                    seatFields.querySelectorAll('input').forEach(i => i.disabled = false);
+                    generalTicketsField.style.display = "flex";
+                    generalTicketsField.querySelectorAll('input').forEach(i => i.disabled = false);
+                } else {
+                    seatFields.style.display = "none";
+                    seatFields.querySelectorAll('input').forEach(i => i.disabled = true);
+                    generalTicketsField.style.display = "none";
+                    generalTicketsField.querySelectorAll('input').forEach(i => i.disabled = true);
+                }
+                updateCapacity();
+            }
+
+            function updateCapacity() {
+                const rows = parseInt(rowsInput.value) || 0;
+                const seats = parseInt(seatsPerRowInput.value) || 0;
+                const general = parseInt(generalInput.value) || 0;
+                capacityValue.textContent = (rows * seats + general).toString();
+            }
+
+            ticketTypeSelect.addEventListener("change", updateTicketFields);
+            [rowsInput, seatsPerRowInput, generalInput].forEach(i => i.addEventListener("input", updateCapacity));
+            updateTicketFields();
+
+            // Image preview
+            if (imageInput) {
+                imageInput.addEventListener('change', function () {
+                    const file = this.files?.[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = e => {
+                            imagePreview.src = e.target.result;
+                            imagePreview.style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        imagePreview.style.display = 'none';
+                        imagePreview.src = '#';
+                    }
+                });
+            }
+        });
+    </script>
+}

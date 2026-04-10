@@ -1,0 +1,71 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@inject SignInManager<Users> signInManager;
+
+<ul class="navbar-nav ms-auto align-items-center mb-lg-0   ">
+    @if (signInManager.IsSignedIn(User))
+    {
+        @if (User.IsInRole("User"))
+        {
+            
+            <li class="nav-item">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Tickets"
+                            && ViewContext.RouteData.Values["action"].ToString() == "MyTickets"
+                            ? "active" : "")"
+                   asp-controller="Tickets" asp-action="MyTickets">
+                    <i class="fas fa-ticket"  style="font-size:18px; line-height:0;"></i>
+                </a>
+            </li>
+
+        }
+
+        @if (User.IsInRole("EventOrganizer"))
+        {
+
+            <li class="nav-item">
+                <span class="nav-link fs-6 " tabindex="-1">Event Organizer</span>
+            </li>
+          
+
+        }
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Account"
+                            && ViewContext.RouteData.Values["action"].ToString() == "Profile"
+                            ? "active" : "")"
+               asp-controller="Account" asp-action="Profile">
+                <i class="fas fa-user"></i>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0 p-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link nav-link text-white   p-0  " style="line-height:1;">
+                    <i class="fas fa-sign-out-alt " style=" font-size: 18px;"></i> <!-- Logout Icon -->
+                </button>
+            </form>
+        </li>
+
+
+
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Account"
+                        && ViewContext.RouteData.Values["action"].ToString() == "Login"
+                        ? "active" : "")"
+               asp-controller="Account" asp-action="Login">Login</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Account"
+                        && ViewContext.RouteData.Values["action"].ToString() == "Register"
+                        ? "active" : "")"
+               asp-controller="Account" asp-action="Register">Register</a>
+        </li>
+
+
+    }
+</ul>
+

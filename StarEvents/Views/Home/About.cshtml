@@ -1,0 +1,256 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+}
+
+<!-- Hero Section -->
+<section class="about-hero d-flex align-items-center justify-content-center text-center">
+    <div class="hero-content text-white">
+        <h1 class="fw-bold mb-2">About StarEvents</h1>
+        <p class="lead mb-0">Making every event unforgettable with innovation and passion.</p>
+    </div>
+</section>
+
+<!-- Mission & Vision Section -->
+<section class="py-4 bg-gradient-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-6 mb-3">
+                <div class="info-card p-3 shadow-sm rounded">
+                    <i class="bi bi-bullseye fs-1 text-primary mb-2"></i>
+                    <h4 class="fw-bold mb-1">Our Mission</h4>
+                    <p>Empowering organizers and attendees through seamless technology.</p>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="info-card p-3 shadow-sm rounded">
+                    <i class="bi bi-eye fs-1 text-primary mb-2"></i>
+                    <h4 class="fw-bold mb-1">Our Vision</h4>
+                    <p>To become Sri Lanka’s leading platform connecting people and events.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">Meet the Team</h2>
+        <div class="row g-4 justify-content-center">
+
+            <!-- Team Card -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="team-card p-3 text-center rounded shadow-sm">
+                    <div class="team-img mb-3">
+                        <img src="~/images/team/jhon.jpeg" alt="John Doe">
+                    </div>
+                    <h5 class="fw-bold">John Doe</h5>
+                    <small class="text-muted">CEO & Founder</small>
+                    <p class="mt-2">Driving StarEvents to be Sri Lanka’s top event platform with visionary leadership.</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="team-card p-3 text-center rounded shadow-sm">
+                    <div class="team-img mb-3">
+                        <img src="~/images/team/sara.jpg" alt="Sara Lee">
+                    </div>
+                    <h5 class="fw-bold">Sara Lee</h5>
+                    <small class="text-muted">Head of Marketing</small>
+                    <p class="mt-2">Connecting events with the right audience through innovative campaigns.</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="team-card p-3 text-center rounded shadow-sm">
+                    <div class="team-img mb-3">
+                        <img src="~/images/team/ali.jpeg" alt="Ali Khan">
+                    </div>
+                    <h5 class="fw-bold">Ali Khan</h5>
+                    <small class="text-muted">Lead Developer</small>
+                    <p class="mt-2">Creating scalable and seamless event management solutions.</p>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="team-card p-3 text-center rounded shadow-sm">
+                    <div class="team-img mb-3">
+                        <img src="~/images/team/lina.jpg" alt="Lina Gomez">
+                    </div>
+                    <h5 class="fw-bold">Lina Gomez</h5>
+                    <small class="text-muted">UI/UX Designer</small>
+                    <p class="mt-2">Designing intuitive interfaces for a delightful user experience.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5 bg-gradient-primary text-center text-white">
+    <div class="container">
+        <h3 class="fw-bold mb-3">Get in Touch</h3>
+        <p class="mb-4">Have questions or suggestions? We’d love to hear from you!</p>
+        <a href="mailto:support@starevents.com" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-envelope-fill me-2"></i> support@starevents.com
+        </a>
+    </div>
+</section>
+
+<style>
+    /* ===========================
+       Hero Section
+    =========================== */
+    .about-hero {
+        height: 35vh;
+        background: url('/Images/About/hero.png') center/cover no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 15px;
+        margin-top: 2rem; /* added top margin */
+    }
+
+        .about-hero .hero-content {
+            background: rgba(0, 0, 0, 0.35); /* soft overlay */
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .about-hero h1 {
+            font-size: 2.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .about-hero p {
+            font-size: 1.3rem;
+            margin-bottom: 0;
+        }
+
+    /* ===========================
+       Section Spacing
+    =========================== */
+    section {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* ===========================
+       Info / Mission & Vision Cards
+    =========================== */
+    .info-card {
+        background: linear-gradient(145deg, #ffffff, #f0f4ff); /* subtle gradient */
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        padding: 1.5rem;
+    }
+
+        .info-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(145deg, #e6ebff, #ffffff);
+        }
+
+        .info-card i {
+            font-size: 2rem;
+            color: #2575fc;
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover i {
+            transform: scale(1.2);
+        }
+
+        .info-card h4 {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+    /* ===========================
+       Team Cards
+    =========================== */
+    .team-card {
+        background: linear-gradient(145deg, #ffffff, #f8f9ff);
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        padding: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        text-align: center;
+    }
+
+        .team-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            background: linear-gradient(145deg, #f0f4ff, #ffffff);
+        }
+
+        .team-card img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #2575fc;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 0.75rem;
+        }
+
+        .team-card:hover img {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .team-card h5 {
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .team-card small {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .team-card p {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+    /* ===========================
+       Contact Section
+    =========================== */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #2575fc, #6a11cb);
+    }
+
+        .bg-gradient-primary .btn-outline-light {
+            border-width: 2px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            padding: 0.6rem 1.5rem;
+        }
+
+            .bg-gradient-primary .btn-outline-light:hover {
+                background-color: #fff;
+                color: #2575fc;
+            }
+
+    /* ===========================
+       General Adjustments
+    =========================== */
+    .team-card p, .info-card p {
+        margin-bottom: 0.5rem;
+    }
+
+</style>

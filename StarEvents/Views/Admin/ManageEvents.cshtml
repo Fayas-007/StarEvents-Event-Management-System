@@ -1,0 +1,200 @@
+﻿@model List<StarEvents.ViewModels.EventViewModel>
+@{
+    ViewData["Title"] = "Manage Events";
+}
+
+<div class="container mt-4">
+
+    <!-- TempData Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-warning">@TempData["InfoMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h1 class="dashboard-title mb-0">Manage Events</h1>
+        <div class="d-flex gap-2">
+            <a asp-action="ManageEvents" asp-route-showDeleted="@(!ViewBag.ShowDeleted)"
+               class="btn @(ViewBag.ShowDeleted ? "btn-outline-secondary" : "btn-outline-primary")">
+                @((ViewBag.ShowDeleted ? "Hide Deleted Events" : "Show Deleted Events"))
+            </a>
+
+            <a asp-action="CreateEvent" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Create Event
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Search & Filter -->
+    <div class="mb-3 d-flex gap-2 align-items-center">
+        <input type="text" id="eventSearch" class="form-control" placeholder="Search events" style="max-width: 250px;">
+        <select id="eventFilterColumn" class="form-select" style="max-width: 150px;">
+            <option value="all" selected>All Columns</option>
+            <option value="0">Title</option>
+            <option value="1">Category</option>
+            <option value="2">Organizer</option>
+            <option value="3">Date</option>
+            <option value="4">Location</option>
+        </select>
+        <button id="clearEventSearch" class="btn btn-secondary btn-sm">Clear</button>
+    </div>
+
+    <!-- Events Table -->
+    <div class="card shadow-lg" id="eventTableWrapper">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark text-white">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                        <th>Price (Rs.)</th>
+                        <th>Ticket Type</th>
+                        <th>Capacity</th>
+                        <th>Organizer</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var ev in Model)
+                        {
+                            <tr class="@(!ev.IsDeleted ? "" : "table-danger")">
+                                <td>@ev.Title</td>
+                                <td>@ev.Category</td>
+                                <td>@ev.Description</td>
+                                <td>@ev.Date.ToString("yyyy-MM-dd")</td>
+                                <td>@ev.Location</td>
+                                <td>@ev.Price.ToString("N2")</td>
+                                <td>@ev.TicketType</td>
+
+                                <td>
+                                    @{
+                                        int seatCapacity = (ev.Rows ?? 0) * (ev.SeatsPerRow ?? 0);
+                                        int totalCapacity = ev.TicketType switch
+                                        {
+                                            "Open" => ev.GeneralTicketsAvailable,
+                                            "Seat" => seatCapacity,
+                                            "Both" => (ev.GeneralTicketsAvailable + seatCapacity),
+                                            _ => 0
+                                        };
+                                    }
+                                    @totalCapacity
+                                </td>
+
+                                <td>@ev.OrganizerName</td>
+                                <td class="text-center">
+                                    <a asp-action="EditEvent" asp-route-id="@ev.Id" class="btn btn-sm btn-primary d-block mb-1" style="min-width: 65px;">Edit</a>
+
+                                    @if (ev.IsDeleted)
+                                    {
+                                        <form method="post" asp-action="RestoreEvent" asp-route-id="@ev.Id" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-success">Restore</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-action="DeleteEvent" asp-route-id="@ev.Id" class="d-inline delete-event-form">
+                                            @Html.AntiForgeryToken()
+                                            <button type="button" class="btn btn-sm btn-danger btn-delete-event" data-eventid="@ev.Id">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">No events found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Print Button -->
+        <div class="card-footer text-end">
+            <button class="btn btn-success" onclick="printEventTable('eventTableWrapper', 'Events Report')">
+                <i class="bi bi-printer"></i> Print Events Report
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // Delete confirmation
+        document.querySelectorAll(".btn-delete-event").forEach(button => {
+            button.addEventListener("click", function () {
+                const form = this.closest(".delete-event-form");
+                Swal.fire({
+                    title: 'Delete Event',
+                    text: "Are you sure you want to delete this event?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        // Search/filter
+        const searchInput = document.getElementById("eventSearch");
+        const filterColumn = document.getElementById("eventFilterColumn");
+        const clearBtn = document.getElementById("clearEventSearch");
+
+        searchInput.addEventListener("keyup", filterEventTable);
+        filterColumn.addEventListener("change", filterEventTable);
+        clearBtn.addEventListener("click", () => {
+            searchInput.value = '';
+            filterColumn.value = 'all';
+            filterEventTable();
+        });
+
+        function filterEventTable() {
+            const filter = searchInput.value.toLowerCase();
+            const columnIndex = filterColumn.value;
+            const rows = document.querySelectorAll("#eventTableWrapper table tbody tr");
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll("td");
+                let rowText = "";
+
+                if (columnIndex === "all") {
+                    rowText = Array.from(cells).map(c => c.textContent.toLowerCase()).join(" ");
+                } else {
+                    const idx = parseInt(columnIndex);
+                    rowText = cells[idx]?.textContent.toLowerCase() || "";
+                }
+
+                row.style.display = rowText.includes(filter) ? "" : "none";
+            });
+        }
+
+    });
+
+</script>

@@ -1,0 +1,97 @@
+﻿@model IEnumerable<StarEvents.Models.Promotion>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<StarEvents.Models.Users> UserManager
+@inject SignInManager<StarEvents.Models.Users> SignInManager
+
+@{
+    ViewData["Title"] = "My Promotions";
+    string currentFilter = ViewBag.CurrentFilter ?? "All";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Promotions</h2>
+        @if (SignInManager.IsSignedIn(User))
+        {
+            var currentUser = await UserManager.GetUserAsync(User);
+            var roles = await UserManager.GetRolesAsync(currentUser);
+            if (roles.Contains("EventOrganizer"))
+            {
+                <a asp-action="Create" class="btn btn-success btn-lg w-auto px-4 py-2">
+                    Create Promotion
+                </a>
+            }
+        }
+    </div>
+
+
+    <!-- Filter Buttons -->
+    <div class="mb-4">
+        <div class="btn-group" role="group">
+            <a href="@Url.Action("Index", new { filter = "All" })" class="btn btn-outline-primary @(currentFilter == "All" ? "active" : "")">All</a>
+            <a href="@Url.Action("Index", new { filter = "Active" })" class="btn btn-outline-success @(currentFilter == "Active" ? "active" : "")">Active</a>
+            <a href="@Url.Action("Index", new { filter = "Expired" })" class="btn btn-outline-danger @(currentFilter == "Expired" ? "active" : "")">Expired</a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No promotions found.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var promo in Model)
+            {
+                bool isExpired = promo.ExpiryDate < DateTime.Now;
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100 border-0 rounded-4 d-flex flex-column @(isExpired ? "opacity-75" : "")">
+                        <div class="position-relative">
+                            <div class="card-body flex-grow-1">
+                                <h5 class="card-title">@promo.DiscountCode</h5>
+                                <p class="card-text mb-1"><strong>Discount:</strong> @promo.Percentage %</p>
+                                <p class="card-text mb-1"><strong>Expiry:</strong> @promo.ExpiryDate.ToShortDateString()</p>
+                                <p class="card-text mb-3"><strong>Event:</strong> @(promo.EventId == null ? "Global (All My Events)" : promo.Event?.Title)</p>
+
+                                <span class="badge @(isExpired ? "bg-danger" : "bg-success")">
+                                    @(isExpired ? "Expired" : "Active")
+                                </span>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(promo.Event?.Category))
+                            {
+                                <span class="badge bg-info text-dark position-absolute top-0 end-0 m-2 px-2 py-1 fs-6">
+                                    @promo.Event.Category
+                                </span>
+                            }
+                        </div>
+
+                        <div class="card-footer bg-transparent border-0 d-flex justify-content-between">
+                            <a asp-action="Edit" asp-route-id="@promo.Id" class="btn btn-sm btn-success flex-fill me-2 @(isExpired ? "disabled" : "")">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@promo.Id" method="post" class="flex-fill" onsubmit="return confirm('Are you sure?');">
+                                <button type="submit" class="btn btn-sm btn-danger w-100">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+    .opacity-75 {
+        opacity: 0.75;
+    }
+</style>

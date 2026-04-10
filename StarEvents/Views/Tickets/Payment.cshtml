@@ -1,0 +1,300 @@
+﻿@model StarEvents.Models.EventModel
+@using StarEvents.Models
+@{
+    var selectedSeats = ViewBag.SelectedSeats as List<Seat> ?? new List<Seat>();
+    var generalTicketCount = ViewBag.GeneralTicketCount is int val ? val : 0;
+    var savedCards = ViewBag.SavedCards as List<SavedCard> ?? new List<SavedCard>();
+    var availablePoints = ViewBag.AvailablePoints ?? 0;
+
+    var totalTicketsCount = selectedSeats.Count + generalTicketCount;
+}
+
+<div id="paymentMessageContainer"></div> <!-- Container for dynamic messages -->
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm p-4 border-0 rounded-4">
+                <h2 class="text-center mb-4">Payment for @Model.Title</h2>
+
+                <!-- Ticket Summary -->
+                <div class="d-flex justify-content-between mb-4 flex-wrap gap-3">
+                    <div class="flex-fill bg-light p-3 rounded shadow-sm">
+                        <h5 class="text-center mb-3">Seat-based Tickets</h5>
+                        @if (selectedSeats.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                @foreach (var seat in selectedSeats)
+                                {
+                                    <span class="badge bg-danger">@seat.Row@seat.Number</span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-center text-muted mb-0">No seats selected</p>
+                        }
+                    </div>
+
+                    <div class="flex-fill bg-light p-3 rounded shadow-sm">
+                        <h5 class="text-center mb-3">Open Tickets</h5>
+                        @if (generalTicketCount > 0)
+                        {
+                            <p class="text-center mb-0">
+                                <span class="badge bg-info">@generalTicketCount x Open Admission</span>
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="text-center text-muted mb-0">No open tickets selected</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Payment Form -->
+                <form id="paymentForm" asp-action="ProcessPayment" method="post">
+                    <input type="hidden" name="EventId" value="@Model.Id" />
+                    @foreach (var seat in selectedSeats)
+                    {
+                        <input type="hidden" name="SelectedSeatIds" value="@seat.Id" />
+                    }
+                    <input type="hidden" name="generalTicketsCount" value="@generalTicketCount" />
+
+                    <!-- Promo code -->
+                    <div class="mb-3">
+                        <label class="form-label">Promotion Code</label>
+                        <input type="text" name="PromoCode" class="form-control" placeholder="Enter promo code" />
+                        <div id="promoMessage" class="form-text fw-bold mt-1 d-none"></div>
+                    </div>
+
+                    <!-- Loyalty points -->
+                    <div class="mb-3">
+                        <label class="form-label">Use Loyalty Points</label>
+                        <div class="input-group">
+                            <input type="number" name="PointsToUse" class="form-control"
+                                   placeholder="0" min="0" max="@availablePoints" />
+                            <span class="input-group-text">/ @availablePoints available</span>
+                        </div>
+                    </div>
+
+                    <!-- Saved cards -->
+                    @if (savedCards.Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Select Saved Card</label>
+                            <select name="SavedCardId" id="SavedCardId" class="form-select">
+                                <option value="">-- Use New Card --</option>
+                                @foreach (var card in savedCards)
+                                {
+                                    <option value="@card.Id">@card.Last4Digits - @card.CardHolderName</option>
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    <!-- New Card Details -->
+                    <div id="newCardSection">
+                        <div class="mb-3">
+                            <label class="form-label">Card Number</label>
+                            <input type="text" name="CardNumber" class="form-control" placeholder="XXXX XXXX XXXX XXXX" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Card Holder Name</label>
+                            <input type="text" name="CardName" class="form-control" placeholder="Full Name" />
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label">Expiry</label>
+                                <input type="text" name="Expiry" class="form-control" placeholder="MM/YY" />
+                            </div>
+                            <div class="col">
+                                <label class="form-label">CVV</label>
+                                <input type="text" name="CVV" class="form-control" placeholder="123" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Summary -->
+                    <div class="mb-4">
+                        <h5>Price Summary</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Base Price:</span>
+                                <span id="basePrice">@((selectedSeats.Count + generalTicketCount) * Model.Price)</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Promo Discount:</span>
+                                <span id="promoDiscount">0.00</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Loyalty Points Discount:</span>
+                                <span id="loyaltyDiscount">0.00</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between fw-bold">
+                                <span>Total Payable:</span>
+                                <span id="totalPrice">@((selectedSeats.Count + generalTicketCount) * Model.Price)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 btn-lg mt-3">
+                        Pay Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Confirmation Drawer -->
+<div class="offcanvas offcanvas-bottom" tabindex="-1" id="paymentDrawer" aria-labelledby="drawerLabel">
+    <div class="offcanvas-header border-bottom justify-content-center">
+        <h5 class="offcanvas-title fw-bold text-center" id="drawerLabel">
+             Confirm Payment
+        </h5>
+        <button type="button" class="btn-close position-absolute end-3 top-3" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body text-center d-flex flex-column justify-content-center align-items-center gap-3">
+        <p class="fw-semibold mb-1">You are about to purchase <strong>@totalTicketsCount</strong> ticket(s)</p>
+        <p class="fw-bold fs-5 mb-3">Total Payable: Rs. <span id="drawerTotalPrice">@((selectedSeats.Count + generalTicketCount) * Model.Price)</span></p>
+
+        <div class="d-flex gap-3">
+            <!-- Confirm button -->
+            <button id="confirmPayBtn" class="btn btn-danger py-2 px-4 fw-bold shadow-lg">
+                ✅ Confirm & Pay
+            </button>
+
+            <!-- Cancel button -->
+            <button id="cancelPayBtn" class="btn btn-secondary py-2 px-4 fw-bold shadow-lg" data-bs-dismiss="offcanvas">
+                ❌ Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .offcanvas-bottom { width:100% !important; max-height:40vh; border-top-left-radius:1rem; border-top-right-radius:1rem; }
+    .offcanvas-backdrop.show { backdrop-filter: blur(6px); background-color: rgba(0,0,0,0.45); }
+    #paymentDrawer .offcanvas-body { text-align:center; }
+    #paymentDrawer .btn-close { z-index:10; }
+    #paymentMessageContainer { pointer-events:none; }
+    #paymentMessageContainer .alert { pointer-events:auto; transform: translateY(-20px); transition: transform 0.3s ease, opacity 0.3s ease; opacity:0; }
+    #paymentMessageContainer .alert.show { transform:translateY(0); opacity:1; }
+</style>
+
+<script>
+const totalPriceEl = document.getElementById("totalPrice");
+const drawerTotalPrice = document.getElementById("drawerTotalPrice");
+const basePriceEl = document.getElementById("basePrice");
+const loyaltyInput = document.querySelector("input[name='PointsToUse']");
+const loyaltyDiscountEl = document.getElementById("loyaltyDiscount");
+const promoInput = document.querySelector("input[name='PromoCode']");
+const promoDiscountEl = document.getElementById("promoDiscount");
+const promoMessageEl = document.getElementById("promoMessage");
+const newCardSection = document.getElementById("newCardSection");
+const savedCardSelect = document.getElementById("SavedCardId");
+
+const ticketPrice = parseFloat(@Model.Price);
+const promoCodes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Promotions ?? new List<StarEvents.Models.Promotion>()));
+
+function toggleNewCardSection() {
+    newCardSection.style.display = savedCardSelect && savedCardSelect.value ? "none" : "block";
+}
+toggleNewCardSection();
+if(savedCardSelect) savedCardSelect.addEventListener("change", toggleNewCardSection);
+
+function validatePromo() {
+    let discount = 0;
+    promoMessageEl.classList.add("d-none");
+    if(promoInput && promoInput.value.trim() !== "") {
+        const code = promoInput.value.trim().toUpperCase();
+        const appliedPromo = promoCodes.find(p =>
+            p.DiscountCode.toUpperCase() === code &&
+            (!p.EventId || p.EventId === @Model.Id)
+        );
+        if(appliedPromo){
+            discount = appliedPromo.Percentage;
+            promoMessageEl.textContent = `Promo Applied: ${discount}%`;
+            promoMessageEl.classList.remove("text-danger"); promoMessageEl.classList.add("text-success");
+        } else {
+            promoMessageEl.textContent = "Invalid or expired promo code";
+            promoMessageEl.classList.remove("text-success"); promoMessageEl.classList.add("text-danger");
+        }
+        promoMessageEl.classList.remove("d-none");
+    }
+    return discount;
+}
+
+function updateTotal(){
+    const selectedSeatsCount = @selectedSeats.Count;
+    const generalTicketsCount = @generalTicketCount;
+    const baseAmount = (selectedSeatsCount + generalTicketsCount) * ticketPrice;
+
+    let loyaltyPoints = parseInt(loyaltyInput?.value) || 0;
+    const availablePoints = parseInt(loyaltyInput?.max) || 0;
+    if(loyaltyPoints>availablePoints) loyaltyPoints = availablePoints;
+    const loyaltyDiscount = Math.min(loyaltyPoints, baseAmount);
+
+    const promoPercentage = validatePromo();
+    const promoDiscount = ((baseAmount - loyaltyDiscount) * promoPercentage) / 100;
+
+    const totalPayable = Math.max(baseAmount - loyaltyDiscount - promoDiscount,0);
+
+    basePriceEl.innerText = baseAmount.toFixed(2);
+    loyaltyDiscountEl.innerText = loyaltyDiscount.toFixed(2);
+    promoDiscountEl.innerText = promoDiscount.toFixed(2);
+    totalPriceEl.innerText = totalPayable.toFixed(2);
+    drawerTotalPrice.innerText = totalPayable.toFixed(2);
+}
+
+if(loyaltyInput) loyaltyInput.addEventListener("input", updateTotal);
+if(promoInput) promoInput.addEventListener("input", updateTotal);
+
+updateTotal();
+
+document.getElementById("paymentForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const promoPercentage = validatePromo();
+    if(promoInput.value.trim() !== "" && promoPercentage === 0){
+        showGlobalMessage("Invalid or expired promo code. Correct it before proceeding.","danger");
+        return;
+    }
+
+    const useSavedCard = savedCardSelect && savedCardSelect.value;
+    const errors = [];
+    if(!useSavedCard){
+        const cardNumber = document.querySelector("input[name='CardNumber']").value.trim();
+        const cardName = document.querySelector("input[name='CardName']").value.trim();
+        const expiry = document.querySelector("input[name='Expiry']").value.trim();
+        const cvv = document.querySelector("input[name='CVV']").value.trim();
+
+        if(!cardNumber || cardNumber.length<12) errors.push("Invalid card number");
+        if(!cardName) errors.push("Card holder name required");
+        if(!expiry || !/^\d{2}\/\d{2}$/.test(expiry)) errors.push("Invalid expiry (MM/YY)");
+        if(!cvv || cvv.length<3) errors.push("Invalid CVV");
+    }
+
+    if(errors.length>0){ showPaymentMessage(errors.join("<br/>")); return; }
+
+    const drawerEl = document.getElementById("paymentDrawer");
+    const drawer = new bootstrap.Offcanvas(drawerEl);
+    drawer.show();
+    document.getElementById("confirmPayBtn").onclick = ()=> e.target.submit();
+});
+
+function showPaymentMessage(message,type="danger",duration=4000){
+    const container = document.getElementById("paymentMessageContainer");
+    const alertDiv = document.createElement("div");
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show shadow-lg`;
+    alertDiv.role="alert";
+    alertDiv.innerHTML=`${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    container.appendChild(alertDiv);
+    setTimeout(()=>{ bootstrap.Alert.getOrCreateInstance(alertDiv).close(); },duration);
+}
+
+function showGlobalMessage(msg,type="danger"){ showPaymentMessage(msg,type); }
+
+</script>

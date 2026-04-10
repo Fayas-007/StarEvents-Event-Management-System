@@ -1,0 +1,243 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+
+}
+
+<div class="container-fluid mt-4">
+    <!-- Heading -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h1 class="dashboard-title mb-0">Dashboard</h1>
+        <i class="bi bi-speedometer2 fs-1 dashboard-logo "></i>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Total Users -->
+        <div class="col-md-3">
+            <div class="card shadow-lg text-white h-100 summary-card"
+                 style="background: linear-gradient(135deg, #6a11cb, #2575fc); border-radius: 1.25rem; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-bold opacity-75 fs-6">Total Users</h6>
+                        <h2 class="card-text fw-bold mt-3 fs-2">@ViewBag.TotalUsers</h2>
+                    </div>
+                    <div class="card-icon fs-1" style="color: #ffeb3b;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-end">
+                    <a asp-controller="Admin" asp-action="ManageUsers" class="text-white text-decoration-none fw-bold fs-6">
+                        Manage Users <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Events -->
+        <div class="col-md-3">
+            <div class="card shadow-lg text-white h-100 summary-card"
+                 style="background: linear-gradient(135deg, #11998e, #38ef7d); border-radius: 1.25rem; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-bold opacity-75 fs-6">Total Events</h6>
+                        <h2 class="card-text fw-bold mt-3 fs-2">@ViewBag.TotalEvents</h2>
+                    </div>
+                    <div class="card-icon fs-1" style="color: #ffffff;">
+                        <i class="bi bi-calendar-date-fill"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-end">
+                    <a asp-controller="Admin" asp-action="ManageEvents" class="text-white text-decoration-none fw-bold fs-6">
+                        Manage Events <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tickets Sold -->
+        <div class="col-md-3">
+            <div class="card shadow-lg text-white h-100 summary-card"
+                 style="background: linear-gradient(135deg, #f7971e, #ffd200); border-radius: 1.25rem; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-bold opacity-75 fs-6">Tickets Sold</h6>
+                        <h2 class="card-text fw-bold mt-3 fs-2">@ViewBag.TotalTickets</h2>
+                    </div>
+                    <div class="card-icon fs-1" style="color: #d32f2f;">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-end">
+                    <a asp-controller="Admin" asp-action="manageTickets" class="text-white text-decoration-none fw-bold fs-6">
+                        View Tickets <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue -->
+        <div class="col-md-3">
+            <div class="card shadow-lg text-white h-100 summary-card"
+                 style="background: linear-gradient(135deg, #ff416c, #ff4b2b); border-radius: 1.25rem; transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="card-title text-uppercase fw-bold opacity-75 fs-6">Revenue</h6>
+                        <h2 class="card-text fw-bold mt-3 fs-2">Rs.@ViewBag.TotalRevenue.ToString("N2")</h2>
+                    </div>
+                    <div class="card-icon fs-1" style="color: #fff;">
+                        <i class="bi bi-currency-exchange"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-end">
+                    <!-- Optional link -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- Latest Users & Recent Events -->
+    <div class="row g-4 mb-4">
+        <!-- Latest Users -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="card-heading mb-0">Latest Users</h5>
+                </div>
+
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Type</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.LatestUsers != null)
+                            {
+                                foreach (var user in ViewBag.LatestUsers)
+                                {
+                                    <tr>
+                                        <td>@user.FullName</td>
+                                        <td>@user.Email</td>
+                                        <td>@(user.Role == "Admin" ? "Admin" : user.Role == "EventOrganizer" ? "Event Organizer" : "User")</td>
+                                        <td>@((user.CreatedAt as DateTime?)?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="4" class="text-center text-muted">No users found.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Recent Events -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="card-heading mb-0">Recent Events</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Date</th>
+                                <th>Tickets Sold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.LatestEvents != null)
+                            {
+                                foreach (var ev in ViewBag.LatestEvents)
+                                {
+                                    <tr>
+                                        <td>@ev.Title</td>
+                                        <td>@((ev.Date as DateTime?)?.ToString("yyyy-MM-dd") ?? "N/A")</td>
+                                        <td>@ev.TicketsSold</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="3" class="text-center text-muted">No events found.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="card-heading mb-0">Monthly Revenue</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-light">
+                    <h5 class="card-heading mb-0">Tickets Sold by Event</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ticketsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.RevenueMonths)),
+                datasets: [{
+                    label: 'Revenue (Rs.)',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.RevenueData)),
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: true } } }
+        });
+
+        const ticketsCtx = document.getElementById('ticketsChart').getContext('2d');
+        const ticketsChart = new Chart(ticketsCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.TicketEventNames)),
+                datasets: [{
+                    label: 'Tickets Sold',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.TicketsSoldData)),
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    </script>
+}

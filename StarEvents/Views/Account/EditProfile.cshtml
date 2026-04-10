@@ -1,0 +1,162 @@
+﻿@model StarEvents.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container mt-4">
+    <h2>Edit Profile</h2>
+
+    <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Gender" class="form-label"></label>
+            <select asp-for="Gender" class="form-select">
+                <option value="">-- Select Gender --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdentityCard" class="form-label"></label>
+            <input asp-for="IdentityCard" class="form-control" />
+            <span asp-validation-for="IdentityCard" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" type="date" class="form-control" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+
+        <!-- Profile Image Upload -->
+        <div class="mb-3">
+            <label for="ProfileImageFile" class="form-label">Profile Picture</label>
+            <input type="file" name="ProfileImageFile" id="ProfileImageFile" class="form-control" />
+
+            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+            {
+                <img src="@Model.ProfilePicture" class="mt-2 rounded" style="height:120px;" />
+            }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="submit" class="btn btn-success event-btn">Save Changes</button>
+            <a href="@Url.Action("Profile")" class="btn btn-secondary event-btn">Cancel</a>
+        </div>
+    </form>
+
+    <hr />
+    <h3>Saved Cards</h3>
+
+    @if (Model.SavedCards != null && Model.SavedCards.Any())
+    {
+        <ul class="list-group mb-3">
+            @foreach (var card in Model.SavedCards)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    **** **** **** @card.Last4Digits - @card.CardHolderName
+                    <form asp-action="DeleteCard" method="post" class="mb-0">
+                        <input type="hidden" name="cardId" value="@card.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>No saved cards yet.</p>
+    }
+
+ 
+    <button id="showAddCardBtn" class="btn btn-purple event-btn mb-3">Add Card</button>
+
+    <!-- Hidden Add Card form -->
+    <div id="addCardFormContainer" style="display:none;">
+        <form asp-action="AddCard" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label for="CardHolderName" class="form-label">Card Holder Name</label>
+                <input type="text" name="CardHolderName" class="form-control" required maxlength="50" />
+            </div>
+            <div class="mb-3">
+                <label for="CardNumber" class="form-label">Card Number</label>
+                <input type="text" name="CardNumber" class="form-control" maxlength="16" minlength="16" pattern="\d{16}" required />
+                <div class="form-text">Enter 16-digit card number</div>
+            </div>
+            <div class="mb-3">
+                <label for="Expiry" class="form-label">Expiry (MM/YY)</label>
+                <input type="text" name="Expiry" class="form-control" maxlength="5" pattern="^(0[1-9]|1[0-2])\/([0-9]{2})$" placeholder="MM/YY" required />
+            </div>
+            <div class="mb-3">
+                <label for="CVV" class="form-label">CVV</label>
+                <input type="text" name="CVV" class="form-control" maxlength="3" pattern="\d{3}" required />
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-success event-btn">Add Card</button>
+                <button type="button" id="cancelAddCardBtn" class="btn btn-secondary event-btn">Cancel</button>
+            </div>
+        </form>
+
+    </div>
+
+
+
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Success alert fade
+            const alert = document.querySelector('.alert-success');
+            if (alert) {
+                setTimeout(() => {
+                    alert.classList.add('fade');
+                    alert.classList.remove('show');
+                    setTimeout(() => alert.remove(), 500);
+                }, 4000);
+            }
+
+            // Add Card toggle
+            const showBtn = document.getElementById('showAddCardBtn');
+            const formContainer = document.getElementById('addCardFormContainer');
+            const cancelBtn = document.getElementById('cancelAddCardBtn');
+
+            if (showBtn && formContainer && cancelBtn) {
+                showBtn.addEventListener('click', () => {
+                    formContainer.style.display = 'block';
+                    showBtn.style.display = 'none';
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    formContainer.style.display = 'none';
+                    showBtn.style.display = 'block'; // keeps purple button style
+                });
+            }
+        });
+    </script>
+}

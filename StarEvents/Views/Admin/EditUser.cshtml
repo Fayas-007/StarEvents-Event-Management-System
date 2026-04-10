@@ -1,0 +1,110 @@
+﻿@using StarEvents.ViewModels
+@model EditUserViewModel
+@{
+    ViewData["Title"] = "Edit User";
+    var loggedInUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value;
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Edit User</h2>
+    <form asp-action="EditUser" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Full Name -->
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <!-- Role (cannot change own role) -->
+        <div class="mb-3">
+            <label class="form-label">Role</label>
+            @if (Model.Id == loggedInUserId)
+            {
+                <select name="Role" class="form-select" disabled>
+                    <option selected>@Model.Role</option>
+                </select>
+            }
+            else
+            {
+                <select name="Role" class="form-select">
+                    @foreach (var r in (List<string>)ViewBag.AllRoles)
+                    {
+                        if (r == Model.Role)
+                        {
+                            <option value="@r" selected>@r</option>
+                        }
+                        else
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    }
+                </select>
+            }
+        </div>
+
+        <!-- Gender -->
+        <div class="mb-3">
+            <label asp-for="Gender" class="form-label"></label>
+            <select asp-for="Gender" class="form-select">
+                <option value="">-- Select Gender --</option>
+                @foreach (var g in new List<string> { "Male", "Female", "Other" })
+                {
+                    if (Model.Gender == g)
+                    {
+                        <option value="@g" selected>@g</option>
+                    }
+                    else
+                    {
+                        <option value="@g">@g</option>
+                    }
+                }
+
+                @* Optional: if the current gender is something else not in the list *@
+                @if (!string.IsNullOrEmpty(Model.Gender) && !new List<string> { "Male", "Female", "Other" }.Contains(Model.Gender))
+                {
+                    <option value="@Model.Gender" selected>@Model.Gender</option>
+                }
+            </select>
+            <span asp-validation-for="Gender" class="text-danger"></span>
+        </div>
+
+
+
+        <!-- Address -->
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control"></textarea>
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <!-- Identity Card -->
+        <div class="mb-3">
+            <label asp-for="IdentityCard" class="form-label"></label>
+            <input asp-for="IdentityCard" class="form-control" />
+            <span asp-validation-for="IdentityCard" class="text-danger"></span>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="mb-3">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" class="form-control" type="date" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a asp-action="ManageUsers" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+</div>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
